@@ -1,0 +1,54 @@
+#ifndef CUB3D_H
+# define CUB3D_H
+
+# include "../MLX42/include/MLX42/MLX42.h"
+# include <math.h>
+# include <stdlib.h>
+# include <unistd.h>
+
+# define WIDTH 1280
+# define HEIGHT 720
+
+//Estructura para el algoritmo DDA
+//Esta estructura guarda los cálculos temporales de cada rayo (columna de píxeles)
+
+typedef struct s_ray
+{
+	double	ra_dir_x;     // Dirección X del rayo (vector)
+	double	ra_dir_y;     // Dirección Y del rayo (vector)
+	int		map_x;        // Cuadrícula X actual del mapa donde está el rayo
+	int		map_y;        // Cuadrícula Y actual del mapa donde está el rayo
+	double	side_dist_x;  // Distancia del rayo desde su origen al primer lado X
+	double	side_dist_y;  // Distancia del rayo desde su origen al primer lado Y
+	double	delta_dist_x; // Distancia que recorre el rayo de una línea X a la siguiente
+	double	delta_dist_y; // Distancia que recorre el rayo de una línea Y a la siguiente
+	int		step_x;       // Dirección del salto en X (1 o -1)
+	int		step_y;       // Dirección del salto en Y (1 o -1)
+	int		side;         // ¿Chocó con un muro N/S (0) o E/O (1)?
+	double	perp_dist;    // Distancia perpendicular (evita el efecto ojo de pez)
+	int		line_h;       // Altura de la línea del muro que pintaremos en pantalla
+	int		draw_start;   // Píxel donde empezamos a pintar la línea (Y)
+	int		draw_end;     // Píxel donde terminamos de pintar la línea (Y)
+}	t_ray;
+
+//Estructura principal del proyecto
+//Contiene los punteros de MLX42 y el estado global del jugador/mundo
+
+typedef struct s_cub
+{
+	mlx_t		*mlx;     // Puntero al contexto de MLX42
+	mlx_image_t	*img;     // El "canvas" donde dibujamos cada frame
+	double		pos_x;    // Posición X del jugador en el mapa
+	double		pos_y;    // Posición Y del jugador en el mapa
+	double		dir_x;    // Vector de dirección X (hacia dónde mira)
+	double		dir_y;    // Vector de dirección Y (hacia dónde mira)
+	double		plane_x;  // Vector X del plano de la cámara (FOV)
+	double		plane_y;  // Vector Y del plano de la cámara (FOV)
+	int			map[24][24]; // Mapa estático para pruebas
+}	t_cub;
+
+//funciones
+
+void	draw_walls(t_cub *cub);
+
+#endif
