@@ -50,5 +50,7 @@ typedef struct s_cub
 //funciones
 
 void	draw_walls(t_cub *cub);
+void	key_hook(void *param);
+
 
 #endif
