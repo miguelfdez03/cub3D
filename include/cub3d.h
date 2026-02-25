@@ -29,6 +29,10 @@ typedef struct s_ray
 	int		line_h;       // Altura de la línea del muro que pintaremos en pantalla
 	int		draw_start;   // Píxel donde empezamos a pintar la línea (Y)
 	int		draw_end;     // Píxel donde terminamos de pintar la línea (Y)
+	double	wall_x;		  //punto donde choca el rayo
+	int		tex_x;		  //coordenada x de la textura
+	int		tex_y;		  //coordenada y de la textura
+	int		tex;
 }	t_ray;
 
 //Estructura principal del proyecto
@@ -45,12 +49,14 @@ typedef struct s_cub
 	double		plane_x;  // Vector X del plano de la cámara (FOV)
 	double		plane_y;  // Vector Y del plano de la cámara (FOV)
 	int			map[24][24]; // Mapa estático para pruebas
+	mlx_texture_t	*textures[4];//las 4 direcciones
 }	t_cub;
 
 //funciones
 
 void	draw_walls(t_cub *cub);
 void	key_hook(void *param);
+uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y);
 
 
 #endif

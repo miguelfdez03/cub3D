@@ -6,7 +6,7 @@
 /*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 16:45:28 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/02/24 16:55:46 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/02/25 12:10:12 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,6 +80,9 @@ int	main(void)
 		return (1);
 	cub.img = mlx_new_image(cub.mlx, WIDTH, HEIGHT);
 	if (!cub.img || (mlx_image_to_window(cub.mlx, cub.img, 0, 0) < 0))
+		return (1);
+	cub.textures[0] = mlx_load_png("./image/wall.png");
+	if (!cub.textures[0])
 		return (1);
 	mlx_loop_hook(cub.mlx, &hook_principal, &cub);
 	mlx_loop_hook(cub.mlx, &key_hook, &cub);
