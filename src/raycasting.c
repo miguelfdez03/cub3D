@@ -6,7 +6,7 @@
 /*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 17:24:48 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/02/25 15:57:40 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/03/09 16:21:07 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -115,6 +115,32 @@ uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y)
 		return (0);
 	pixel = &tex->pixels[(y * tex->width + x) * sizeof(uint32_t)];
 	return (pixel[0] << 24 | pixel[1] << 16 | pixel[2] << 8 | pixel[3]);
+}
+
+void	draw_background(t_cub *cub)//pinta suelo y cielo de manera dinamica
+{
+	uint32_t	x;
+	uint32_t	y;
+	uint32_t	color_ceiling;
+	uint32_t	color_floor;
+
+	color_ceiling = 0x33ABFFFF;
+	color_floor = 0x4B4B4BFF;
+
+	y = 0;
+	while (y < HEIGHT)
+	{
+		x = 0;
+		while (x < WIDTH)
+		{
+			if (y < HEIGHT / 2)
+				mlx_put_pixel(cub->img, x, y, color_ceiling);
+			else
+				mlx_put_pixel(cub->img, x, y, color_floor);
+			x++;
+		}
+		y++;
+	}
 }
 
 void	draw_walls(t_cub *cub)//junta todo y pinta los pixeles

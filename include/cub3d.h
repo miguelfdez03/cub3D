@@ -54,8 +54,9 @@ typedef struct s_cub
 
 //funciones
 
-void	draw_walls(t_cub *cub);
-void	key_hook(void *param);
+void		draw_walls(t_cub *cub);
+void		key_hook(void *param);
+void		draw_background(t_cub *cub);
 uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y);
 
 

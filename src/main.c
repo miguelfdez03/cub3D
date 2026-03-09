@@ -6,32 +6,11 @@
 /*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 16:45:28 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/02/25 12:10:12 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/03/09 16:29:00 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../include/cub3d.h"
-
-void	draw_background(t_cub *cub) //pinta techo y suelo
-{
-	int	x;
-	int	y;
-
-	y = 0;
-	while (y < HEIGHT)
-	{
-		x = 0;
-		while (x < HEIGHT)
-		{
-			if (y < HEIGHT)
-				mlx_put_pixel(cub->img, x, y, 0x333333FF);//gris para el "techo"
-			else
-				mlx_put_pixel(cub->img, x, y, 0x111111FF);//gris de suelo
-			x++;
-		}
-		y++;
-	}
-}
 
 void	hook_principal(void	*param)//esto lo llama la MLX para cada frame
 {
