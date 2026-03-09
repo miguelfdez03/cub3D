@@ -1,0 +1,29 @@
+# VS Code settings
+.vscode/
+
+# Object files
+*.o
+*.a
+
+# Executable
+cub3D
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Build directories
+MLX42/build/
+
+# Testers

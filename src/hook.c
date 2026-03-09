@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   hook.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
+/*   By: miguel-f <miguel-f@student.42malaga.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 18:49:25 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/09 16:06:21 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/03/09 17:22:30 by miguel-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ static void	rotate_player(t_cub	*cub, double rot_speed)//rota el vector de direc
 	cub->dir_y = old_dir_x * sin(rot_speed) + cub->dir_y * cos(rot_speed);
 	old_plane_x = cub->plane_x;
 	cub->plane_x = cub->plane_x * cos(rot_speed) - cub->plane_y * sin(rot_speed);
-	cub->plane_y = cub->plane_x * sin(rot_speed) + cub->plane_y * cos(rot_speed);
+	cub->plane_y = old_plane_x * sin(rot_speed) + cub->plane_y * cos(rot_speed);
 }
 
 static void	move_player(t_cub *cub, double move_x, double move_y)//mueve el pj si el destino no es un muro
