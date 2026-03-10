@@ -38,7 +38,7 @@ void	key_hook(void *param)//falta iumplementar el movimiento lateral con a y d
 		move_player(cub, -cub->dir_x * m_s, -cub->dir_y *m_s);
 	if (mlx_is_key_down(cub->mlx, MLX_KEY_A))//caminar hacia izquierda sin rotar camara
 		move_player(cub, -cub->plane_x * m_s, -cub->plane_y * m_s);
-	if (mlx_is_key_down(cub->mlx, MLX_KEY_D))//camina hacia la derecha sin rotar la camaragrmini
+	if (mlx_is_key_down(cub->mlx, MLX_KEY_D))//camina hacia la derecha sin rotar la camara
 		move_player(cub, cub->plane_x * m_s, cub->plane_y * m_s);
 	if (mlx_is_key_down(cub->mlx, MLX_KEY_LEFT))//mueve camara hacia la izquierda
 		rotate_player(cub, r_s);
