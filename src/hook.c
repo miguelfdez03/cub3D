@@ -15,9 +15,9 @@ static void	rotate_player(t_cub	*cub, double rot_speed)//rota el vector de direc
 
 static void	move_player(t_cub *cub, double move_x, double move_y)//mueve el pj si el destino no es un muro
 {
-	if (cub->map[(int)(cub->pos_x + move_x)][(int)cub->pos_y] == 0)
+	if (cub->map[(int)(cub->pos_x + move_x)][(int)cub->pos_y] != '1')
 		cub->pos_x += move_x;
-	if (cub->map[(int)cub->pos_x][(int)(cub->pos_y + move_y)] == 0)
+	if (cub->map[(int)cub->pos_x][(int)(cub->pos_y + move_y)] != '1')
 		cub->pos_y += move_y;
 }
 
