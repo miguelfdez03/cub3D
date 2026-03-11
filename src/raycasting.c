@@ -80,13 +80,11 @@ static void	calculate_line(t_ray *ray, t_cub *cub)//calcula las distancias, si e
 	ray->draw_end = ray->line_h / 2 + HEIGHT / 2;
 	if (ray->draw_end >= HEIGHT)
 		ray->draw_end = HEIGHT - 1;
-	//int	tex_width = 64;
 	if (ray->side == 0)//choca en pared vertical(este/oeste)
 		ray->wall_x = cub->pos_y + ray->perp_dist * ray->ra_dir_y;
 	else//choca pared horizontal(norte/sur)
 		ray->wall_x = cub->pos_x + ray->perp_dist * ray->ra_dir_x;
 	ray->wall_x -= floor(ray->wall_x);
-	//ray->tex_x = (int)(ray->wall_x * (double)tex_width);
 	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[0]->width);
 	if (ray->side == 0 && ray->ra_dir_x > 0)//espejo
 		ray->tex_x = tex_width - ray->tex_x - 1;
@@ -146,15 +144,11 @@ void	draw_walls(t_cub *cub)//junta todo y pinta los pixeles
 		set_step(cub, &ray);
 		perform_dda(cub, &ray);
 		calculate_line(&ray, cub);
-		/* color = 0xFF0000FF;
-		if (ray.side == 1)
-			color = 0xAA0000FF; */
 		step = 1.0 * cub->textures[0]->height / ray.line_h;//calculamos la posicion inicial de la textura
 		tex_pos = (ray.draw_start - HEIGHT / 2 + ray.line_h / 2) * step;
 		y = ray.draw_start;
 		while (y < ray.draw_end)
 		{
-			//mlx_put_pixel(cub->img, x, y, color);
 			ray.tex_y = (int)tex_pos % cub->textures[0]->height;//obtenemos la Y de la textura y nos aseguramos de no pasarnos del alto
 			tex_pos += step;
 			mlx_put_pixel(cub->img, x, y, get_pixel_color(cub->textures[0], ray.tex_x, ray.tex_y));//cambiando ra.tex por ray.tex_x
