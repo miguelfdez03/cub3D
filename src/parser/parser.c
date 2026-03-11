@@ -49,6 +49,7 @@ static int	parse_rgb(char *str)
 		rgb[i] = ft_atoi(split[i]);
 		if (rgb[i] < 0 || rgb[i] > 255)
 		{
+			i = 0;
 			while (split[i])
 				free(split[i++]);
 			free(split);
@@ -56,6 +57,7 @@ static int	parse_rgb(char *str)
 		}
 		i++;
 	}
+	i = 0;
 	while (split[i])
 		free(split[i++]);
 	free(split);
