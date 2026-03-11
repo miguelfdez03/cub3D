@@ -117,13 +117,24 @@ static int	count_map_lines(int fd)
 {
 	char	*line;
 	int		count;
+	int		map_started;
 
 	count = 0;
+	map_started = 0;
 	line = get_next_line(fd);
 	while (line)
 	{
-		if (line[0] != '\n')
-			count++;
+		// Saltar líneas vacías ANTES de que empiece el mapa
+		if (!map_started && line[0] == '\n')
+		{
+			free(line);
+			line = get_next_line(fd);
+			continue;
+		}
+		// Una vez que encontramos una línea no vacía, el mapa ha empezado
+		map_started = 1;
+		// Contar todas las líneas (incluyendo vacías dentro del mapa)
+		count++;
 		free(line);
 		line = get_next_line(fd);
 	}
@@ -135,27 +146,37 @@ static int	read_map(t_cub *cub, int fd)
 {
 	char	*line;
 	int		i;
+	int		map_started;
 	size_t	len;
 
 	cub->map = malloc(sizeof(char *) * (cub->map_height + 1));
 	if (!cub->map)
 		return (0);
 	i = 0;
+	map_started = 0;
 	line = get_next_line(fd);
 	while (line && i < cub->map_height)
 	{
-		if (line[0] != '\n')
+		// Saltar líneas vacías ANTES de que empiece el mapa
+		if (!map_started && line[0] == '\n')
 		{
-			len = ft_strlen(line);
-			if (line[len - 1] == '\n')
-				line[len - 1] = '\0';
-			cub->map[i] = line;
-			if ((int)ft_strlen(line) > cub->map_width)
-				cub->map_width = ft_strlen(line);
-			i++;
-		}
-		else
 			free(line);
+			line = get_next_line(fd);
+			continue;
+		}
+		map_started = 1;
+		
+		len = ft_strlen(line);
+		if (line[len - 1] == '\n')
+			line[len - 1] = '\0';
+		
+		// Incluir líneas vacías como cadenas vacías en el mapa
+		// Esto permite detectar huecos en la validación
+		cub->map[i] = line;
+		if ((int)ft_strlen(line) > cub->map_width)
+			cub->map_width = ft_strlen(line);
+		i++;
+		
 		line = get_next_line(fd);
 	}
 	while (line)

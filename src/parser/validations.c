@@ -8,6 +8,7 @@ static int	is_valid_char(char c)
 }
 
 // Valida que todos los caracteres del mapa sean válidos
+// Las líneas vacías (solo espacios) están permitidas - separan islas
 int	validate_map_chars(t_cub *cub)
 {
 	int	i;
@@ -16,6 +17,13 @@ int	validate_map_chars(t_cub *cub)
 	i = 0;
 	while (i < cub->map_height)
 	{
+		// Permitir líneas vacías o con solo espacios (separan islas)
+		if (!cub->map[i])
+		{
+			ft_printf("Error\nNull line in map at row %d\n", i);
+			return (0);
+		}
+		
 		j = 0;
 		while (cub->map[i][j])
 		{
@@ -55,12 +63,16 @@ static int	check_side_walls(char *line)
 
 	len = ft_strlen(line);
 	if (len == 0)
-		return (0);
+		return (1);  // Línea vacía es válida (separa islas)
 	
-	// Primer carácter no espacio debe ser '1'
+	// Si la línea solo tiene espacios, es válida (separa islas)
 	i = 0;
-	while (line[i] == ' ')
+	while (i < len && line[i] == ' ')
 		i++;
+	if (i == len)
+		return (1);  // Solo espacios, válida
+	
+	// Si hay contenido, el primer carácter no espacio debe ser '1'
 	if (line[i] != '1')
 		return (0);
 	
@@ -105,34 +117,61 @@ int	validate_map_borders(t_cub *cub)
 	return (1);
 }
 
-// Flood fill para verificar que el mapa es válido (cerrado)
-static void	flood_fill(char **map_copy, int x, int y, int height)
+// Flood fill para verificar que una isla está cerrada
+// Retorna 1 si la isla está cerrada, 0 si está abierta
+static int	flood_fill(char **map_copy, int x, int y, int height)
 {
 	int	width;
+	int	result;
 
+	// Si estamos fuera de los límites del mapa, está abierto
 	if (x < 0 || x >= height)
-		return ;
-	if (!map_copy[x] || y < 0)
-		return ;
+		return (0);
+	if (!map_copy[x])
+		return (0);
+	
 	width = ft_strlen(map_copy[x]);
-	if (y >= width)
-		return ;
-	if (map_copy[x][y] == '1' || map_copy[x][y] == 'X')
-		return ;
-	if (map_copy[x][y] == ' ')
+	
+	// Si la posición y está fuera de la línea actual, verificar
+	if (y < 0 || y >= width)
 	{
-		// Si llegamos a un espacio, el mapa está abierto
-		map_copy[x][y] = 'E'; // Error
-		return ;
+		// Si la línea está vacía o y está fuera, necesitamos verificar si es un borde válido
+		// Si estamos en una línea válida pero y >= width, podría ser un espacio implícito
+		if (y >= width && width > 0)
+		{
+			// Posición más allá del final de la línea - tratarla como espacio
+			// Esto es válido solo si es un borde (debe estar rodeado de paredes)
+			return (0);
+		}
+		return (0);
 	}
 	
-	map_copy[x][y] = 'X'; // Marcar como visitado
+	// Si es una pared o ya visitado, OK
+	if (map_copy[x][y] == '1' || map_copy[x][y] == 'X')
+		return (1);
 	
-	// Recursión en las 4 direcciones
-	flood_fill(map_copy, x + 1, y, height);
-	flood_fill(map_copy, x - 1, y, height);
-	flood_fill(map_copy, x, y + 1, height);
-	flood_fill(map_copy, x, y - 1, height);
+	// Si llegamos a un espacio, el mapa está abierto
+	if (map_copy[x][y] == ' ')
+		return (0);
+	
+	// Marcar como visitado
+	map_copy[x][y] = 'X';
+	
+	// Recursión en las 4 direcciones - todas deben estar cerradas
+	result = flood_fill(map_copy, x + 1, y, height);
+	if (!result)
+		return (0);
+	result = flood_fill(map_copy, x - 1, y, height);
+	if (!result)
+		return (0);
+	result = flood_fill(map_copy, x, y + 1, height);
+	if (!result)
+		return (0);
+	result = flood_fill(map_copy, x, y - 1, height);
+	if (!result)
+		return (0);
+	
+	return (1);
 }
 
 // Crea una copia del mapa para flood fill
@@ -176,6 +215,7 @@ static void	free_map_copy(char **map_copy, int height)
 }
 
 // Valida que el mapa sea cerrado usando flood fill
+// Verifica cada isla (área caminable) individualmente
 int	validate_map_closed(t_cub *cub)
 {
 	char	**map_copy;
@@ -186,21 +226,25 @@ int	validate_map_closed(t_cub *cub)
 	if (!map_copy)
 		return (ft_printf("Error\nMemory allocation failed\n"), 0);
 	
-	// Hacer flood fill desde la posición del jugador
-	flood_fill(map_copy, (int)cub->pos_x, (int)cub->pos_y, cub->map_height);
-	
-	// Verificar si se encontró algún error (llegó a un espacio)
+	// Verificar TODAS las posiciones caminables (cada isla por separado)
 	i = 0;
 	while (i < cub->map_height)
 	{
 		j = 0;
-		while (map_copy[i][j])
+		while (map_copy[i] && map_copy[i][j])
 		{
-			if (map_copy[i][j] == 'E')
+			// Si encontramos una posición no visitada que es caminable
+			if (map_copy[i][j] == '0' || map_copy[i][j] == 'N' || 
+				map_copy[i][j] == 'S' || map_copy[i][j] == 'E' || 
+				map_copy[i][j] == 'W')
 			{
-				ft_printf("Error\nMap is not closed (spaces reachable from player)\n");
-				free_map_copy(map_copy, cub->map_height);
-				return (0);
+				// Validar esta isla con flood fill
+				if (!flood_fill(map_copy, i, j, cub->map_height))
+				{
+					ft_printf("Error\nMap is not closed at position [%d][%d]\n", i, j);
+					free_map_copy(map_copy, cub->map_height);
+					return (0);
+				}
 			}
 			j++;
 		}
