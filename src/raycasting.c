@@ -59,15 +59,10 @@ static void	perform_dda(t_cub *cub, t_ray *ray)//hace que el laser avance de lin
 		if (cub->map[ray->map_x][ray->map_y] == '1')
 			hit = 1;
 	}
-	if (ray->side == 0)//calculamos la distancia perpendicular
+	if (ray->side == 0)
 		ray->perp_dist = (ray->side_dist_x - ray->delta_dist_x);
 	else
 		ray->perp_dist = (ray->side_dist_y - ray->delta_dist_y);
-	if (ray->side == 0)//calculamos la pos donde impacta en el muro
-		ray->wall_x = cub->pos_y + ray->perp_dist * ray->ra_dir_y;
-	else
-		ray->wall_x = cub->pos_x + ray->perp_dist * ray->ra_dir_x;
-	ray->wall_x -= floor(ray->wall_x);
 }
 
 static void	calculate_line(t_ray *ray, t_cub *cub)//calcula las distancias, si esta lejos linea pequeña y si esta cerca lo dibuja grande
@@ -103,9 +98,11 @@ static void	calculate_line(t_ray *ray, t_cub *cub)//calcula las distancias, si e
 	else//choca pared horizontal(norte/sur)
 		ray->wall_x = cub->pos_x + ray->perp_dist * ray->ra_dir_x;
 	ray->wall_x -= floor(ray->wall_x);
-	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[0]->width);
-	if (ray->side == 0 && ray->ra_dir_x > 0)//espejo
-		ray->tex_x = tex_width - ray->tex_x - 1;
+	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[ray->tex]->width);
+	
+	// Espejo para evitar repetición incorrecta
+	if (ray->side == 0 && ray->ra_dir_x > 0)
+		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 	if (ray->side == 1 && ray->ra_dir_y < 0)
 		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 }

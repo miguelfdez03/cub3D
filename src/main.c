@@ -87,13 +87,6 @@ int	main(int argc, char **argv)
 	}
 	
 	// Inicializar MLX
-	cub.pos_x = 3.5;
-	cub.pos_y = 3.5;
-	cub.dir_x = -1.0;
-	cub.dir_y = 0.0;
-	cub.plane_x = 0.0;
-	cub.plane_y = 0.66;
-	init_map(&cub);
 	cub.mlx = mlx_init(WIDTH, HEIGHT, "cub3D", true);
 	if (!cub.mlx)
 		return (1);
@@ -109,12 +102,9 @@ int	main(int argc, char **argv)
 		return (1);
 	}
 	
-	mlx_set_setting(MLX_STRETCH_IMAGE, true);
 	mlx_loop_hook(cub.mlx, &hook_principal, &cub);
 	mlx_loop_hook(cub.mlx, &key_hook, &cub);
 	mlx_loop(cub.mlx);
-	mlx_delete_texture(cub.textures[0]);
-	mlx_delete_image(cub.mlx, cub.img);
 	mlx_terminate(cub.mlx);
 	free_cub_data(&cub);
 	return (0);
