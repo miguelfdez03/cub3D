@@ -103,11 +103,9 @@ static void	calculate_line(t_ray *ray, t_cub *cub)//calcula las distancias, si e
 	else//choca pared horizontal(norte/sur)
 		ray->wall_x = cub->pos_x + ray->perp_dist * ray->ra_dir_x;
 	ray->wall_x -= floor(ray->wall_x);
-	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[ray->tex]->width);
-	
-	// Espejo para evitar repetición incorrecta
-	if (ray->side == 0 && ray->ra_dir_x > 0)
-		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
+	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[0]->width);
+	if (ray->side == 0 && ray->ra_dir_x > 0)//espejo
+		ray->tex_x = tex_width - ray->tex_x - 1;
 	if (ray->side == 1 && ray->ra_dir_y < 0)
 		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 }
