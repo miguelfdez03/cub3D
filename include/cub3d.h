@@ -2,9 +2,12 @@
 # define CUB3D_H
 
 # include "../MLX42/include/MLX42/MLX42.h"
+# include "../libft/libft.h"
 # include <math.h>
 # include <stdlib.h>
 # include <unistd.h>
+# include <fcntl.h>
+# include <stdio.h>
 
 # define WIDTH 1280
 # define HEIGHT 720
@@ -48,7 +51,15 @@ typedef struct s_cub
 	double		dir_y;    // Vector de dirección Y (hacia dónde mira)
 	double		plane_x;  // Vector X del plano de la cámara (FOV)
 	double		plane_y;  // Vector Y del plano de la cámara (FOV)
-	int			map[24][24]; // Mapa estático para pruebas
+	char		**map;    // Mapa dinámico parseado del archivo .cub
+	int			map_width;    // Ancho del mapa
+	int			map_height;   // Alto del mapa
+	char		*no_texture;  // Ruta textura norte
+	char		*so_texture;  // Ruta textura sur
+	char		*we_texture;  // Ruta textura oeste
+	char		*ea_texture;  // Ruta textura este
+	int			floor_color;  // Color suelo RGB
+	int			ceiling_color;// Color techo RGB
 	mlx_texture_t	*textures[4];//las 4 direcciones
 }	t_cub;
 
@@ -58,6 +69,13 @@ void		draw_walls(t_cub *cub);
 void		key_hook(void *param);
 void		draw_background(t_cub *cub);
 uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y);
+
+// Parser
+int			parse_cub_file(t_cub *cub, char *filename);
+void		free_cub_data(t_cub *cub);
+
+// Validations
+int			validate_map(t_cub *cub);
 
 
 #endif

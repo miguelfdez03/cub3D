@@ -56,7 +56,7 @@ static void	perform_dda(t_cub *cub, t_ray *ray)//hace que el laser avance de lin
 			ray->map_y += ray->step_y;
 			ray->side = 1;
 		}
-		if (cub->map[ray->map_x][ray->map_y] > 0)
+		if (cub->map[ray->map_x][ray->map_y] == '1')
 			hit = 1;
 	}
 	if (ray->side == 0)//calculamos la distancia perpendicular
@@ -72,7 +72,6 @@ static void	perform_dda(t_cub *cub, t_ray *ray)//hace que el laser avance de lin
 
 static void	calculate_line(t_ray *ray, t_cub *cub)//calcula las distancias, si esta lejos linea pequeña y si esta cerca lo dibuja grande
 {
-	int	tex_width = 0;
 	ray->line_h = (int)(HEIGHT / ray->perp_dist);//calculamos la altura
 	ray->draw_start = -ray->line_h / 2 + HEIGHT / 2;
 	if (ray->draw_start < 0)
@@ -80,18 +79,37 @@ static void	calculate_line(t_ray *ray, t_cub *cub)//calcula las distancias, si e
 	ray->draw_end = ray->line_h / 2 + HEIGHT / 2;
 	if (ray->draw_end >= HEIGHT)
 		ray->draw_end = HEIGHT - 1;
-	//int	tex_width = 64;
+	
+	// Determinar qué textura usar según la dirección del muro
+	// side 0 = vertical (E/O), side 1 = horizontal (N/S)
+	if (ray->side == 0) // Muro vertical (Este u Oeste)
+	{
+		if (ray->step_x > 0)
+			ray->tex = 3; // Este (EA)
+		else
+			ray->tex = 2; // Oeste (WE)
+	}
+	else // Muro horizontal (Norte o Sur)
+	{
+		if (ray->step_y > 0)
+			ray->tex = 1; // Sur (SO)
+		else
+			ray->tex = 0; // Norte (NO)
+	}
+	
+	// Calcular coordenada X de la textura
 	if (ray->side == 0)//choca en pared vertical(este/oeste)
 		ray->wall_x = cub->pos_y + ray->perp_dist * ray->ra_dir_y;
 	else//choca pared horizontal(norte/sur)
 		ray->wall_x = cub->pos_x + ray->perp_dist * ray->ra_dir_x;
 	ray->wall_x -= floor(ray->wall_x);
-	//ray->tex_x = (int)(ray->wall_x * (double)tex_width);
-	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[0]->width);
-	if (ray->side == 0 && ray->ra_dir_x > 0)//espejo
-		ray->tex_x = tex_width - ray->tex_x - 1;
+	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[ray->tex]->width);
+	
+	// Espejo para evitar repetición incorrecta
+	if (ray->side == 0 && ray->ra_dir_x > 0)
+		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 	if (ray->side == 1 && ray->ra_dir_y < 0)
-		ray->tex_x = tex_width - ray->tex_x - 1;
+		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 }
 //tex_x es fijo para toda la linea vertical que se pinta
 
@@ -109,11 +127,6 @@ void	draw_background(t_cub *cub)//pinta suelo y cielo de manera dinamica
 {
 	uint32_t	x;
 	uint32_t	y;
-	uint32_t	color_ceiling;
-	uint32_t	color_floor;
-
-	color_ceiling = 0x33ABFFFF;
-	color_floor = 0x4B4B4BFF;
 
 	y = 0;
 	while (y < HEIGHT)
@@ -122,9 +135,9 @@ void	draw_background(t_cub *cub)//pinta suelo y cielo de manera dinamica
 		while (x < WIDTH)
 		{
 			if (y < HEIGHT / 2)
-				mlx_put_pixel(cub->img, x, y, color_ceiling);
+				mlx_put_pixel(cub->img, x, y, cub->ceiling_color);
 			else
-				mlx_put_pixel(cub->img, x, y, color_floor);
+				mlx_put_pixel(cub->img, x, y, cub->floor_color);
 			x++;
 		}
 		y++;
@@ -146,18 +159,16 @@ void	draw_walls(t_cub *cub)//junta todo y pinta los pixeles
 		set_step(cub, &ray);
 		perform_dda(cub, &ray);
 		calculate_line(&ray, cub);
-		/* color = 0xFF0000FF;
-		if (ray.side == 1)
-			color = 0xAA0000FF; */
-		step = 1.0 * cub->textures[0]->height / ray.line_h;//calculamos la posicion inicial de la textura
+		
+		// Usar la textura correspondiente según la dirección del muro
+		step = 1.0 * cub->textures[ray.tex]->height / ray.line_h;//calculamos la posicion inicial de la textura
 		tex_pos = (ray.draw_start - HEIGHT / 2 + ray.line_h / 2) * step;
 		y = ray.draw_start;
 		while (y < ray.draw_end)
 		{
-			//mlx_put_pixel(cub->img, x, y, color);
-			ray.tex_y = (int)tex_pos % cub->textures[0]->height;//obtenemos la Y de la textura y nos aseguramos de no pasarnos del alto
+			ray.tex_y = (int)tex_pos % cub->textures[ray.tex]->height;//obtenemos la Y de la textura y nos aseguramos de no pasarnos del alto
 			tex_pos += step;
-			mlx_put_pixel(cub->img, x, y, get_pixel_color(cub->textures[0], ray.tex_x, ray.tex_y));//cambiando ra.tex por ray.tex_x
+			mlx_put_pixel(cub->img, x, y, get_pixel_color(cub->textures[ray.tex], ray.tex_x, ray.tex_y));
 			y++;
 		}
 		x++;
