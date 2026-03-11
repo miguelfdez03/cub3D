@@ -21,7 +21,7 @@ int	validate_map_chars(t_cub *cub)
 		{
 			if (!is_valid_char(cub->map[i][j]))
 			{
-				printf("Error\nInvalid character '%c' in map at [%d][%d]\n", 
+				ft_printf("Error\nInvalid character '%c' in map at [%d][%d]\n", 
 					cub->map[i][j], i, j);
 				return (0);
 			}
@@ -80,15 +80,15 @@ int	validate_map_borders(t_cub *cub)
 	int	i;
 
 	if (cub->map_height < 3)
-		return (printf("Error\nMap too small (min 3 lines)\n"), 0);
+		return (ft_printf("Error\nMap too small (min 3 lines)\n"), 0);
 	
 	// Validar primera línea
 	if (!check_first_last_line(cub->map[0]))
-		return (printf("Error\nFirst line must be all walls\n"), 0);
+		return (ft_printf("Error\nFirst line must be all walls\n"), 0);
 	
 	// Validar última línea
 	if (!check_first_last_line(cub->map[cub->map_height - 1]))
-		return (printf("Error\nLast line must be all walls\n"), 0);
+		return (ft_printf("Error\nLast line must be all walls\n"), 0);
 	
 	// Validar bordes laterales
 	i = 1;
@@ -96,7 +96,7 @@ int	validate_map_borders(t_cub *cub)
 	{
 		if (!check_side_walls(cub->map[i]))
 		{
-			printf("Error\nMap not closed at line %d\n", i);
+			ft_printf("Error\nMap not closed at line %d\n", i);
 			return (0);
 		}
 		i++;
@@ -184,7 +184,7 @@ int	validate_map_closed(t_cub *cub)
 
 	map_copy = copy_map(cub);
 	if (!map_copy)
-		return (printf("Error\nMemory allocation failed\n"), 0);
+		return (ft_printf("Error\nMemory allocation failed\n"), 0);
 	
 	// Hacer flood fill desde la posición del jugador
 	flood_fill(map_copy, (int)cub->pos_x, (int)cub->pos_y, cub->map_height);
@@ -198,7 +198,7 @@ int	validate_map_closed(t_cub *cub)
 		{
 			if (map_copy[i][j] == 'E')
 			{
-				printf("Error\nMap is not closed (spaces reachable from player)\n");
+				ft_printf("Error\nMap is not closed (spaces reachable from player)\n");
 				free_map_copy(map_copy, cub->map_height);
 				return (0);
 			}

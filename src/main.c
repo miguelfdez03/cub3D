@@ -14,19 +14,19 @@ int	load_textures(t_cub *cub)
 	// Cargar texturas en orden: Norte, Sur, Oeste, Este
 	cub->textures[0] = mlx_load_png(cub->no_texture);
 	if (!cub->textures[0])
-		return (printf("Error\nFailed to load texture: %s\n", cub->no_texture), 0);
+		return (ft_printf("Error\nFailed to load texture: %s\n", cub->no_texture), 0);
 	
 	cub->textures[1] = mlx_load_png(cub->so_texture);
 	if (!cub->textures[1])
-		return (printf("Error\nFailed to load texture: %s\n", cub->so_texture), 0);
+		return (ft_printf("Error\nFailed to load texture: %s\n", cub->so_texture), 0);
 	
 	cub->textures[2] = mlx_load_png(cub->we_texture);
 	if (!cub->textures[2])
-		return (printf("Error\nFailed to load texture: %s\n", cub->we_texture), 0);
+		return (ft_printf("Error\nFailed to load texture: %s\n", cub->we_texture), 0);
 	
 	cub->textures[3] = mlx_load_png(cub->ea_texture);
 	if (!cub->textures[3])
-		return (printf("Error\nFailed to load texture: %s\n", cub->ea_texture), 0);
+		return (ft_printf("Error\nFailed to load texture: %s\n", cub->ea_texture), 0);
 	
 	return (1);
 }
@@ -66,7 +66,7 @@ int	main(int argc, char **argv)
 	t_cub	cub;
 
 	if (argc != 2)
-		return (printf("Error\nUsage: ./cub3D <file.cub>\n"), 1);
+		return (ft_printf("Error\nUsage: ./cub3D <file.cub>\n"), 1);
 	
 	// Inicializar punteros a NULL
 	cub.no_texture = NULL;

@@ -213,7 +213,7 @@ static int	find_player(t_cub *cub)
 				cub->map[i][j] == 'E' || cub->map[i][j] == 'W')
 			{
 				if (found)
-					return (printf("Error\nMultiple players in map\n"), 0);
+					return (ft_printf("Error\nMultiple players in map\n"), 0);
 				cub->pos_x = i + 0.5;
 				cub->pos_y = j + 0.5;
 				set_player_direction(cub, cub->map[i][j]);
@@ -225,7 +225,7 @@ static int	find_player(t_cub *cub)
 		i++;
 	}
 	if (!found)
-		return (printf("Error\nNo player (N/S/E/W) found in map\n"), 0);
+		return (ft_printf("Error\nNo player (N/S/E/W) found in map\n"), 0);
 	return (1);
 }
 
@@ -275,7 +275,7 @@ int	parse_cub_file(t_cub *cub, char *filename)
 	// Verificar extensión .cub
 	if (!filename || ft_strlen(filename) < 4 || 
 		ft_strncmp(filename + ft_strlen(filename) - 4, ".cub", 4) != 0)
-		return (printf("Error\nFile must have .cub extension\n"), 0);
+		return (ft_printf("Error\nFile must have .cub extension\n"), 0);
 	
 	// Inicializar campos
 	cub->floor_color = -1;
@@ -285,14 +285,14 @@ int	parse_cub_file(t_cub *cub, char *filename)
 	// PRIMERA PASADA: parsear configuración y contar líneas del mapa
 	fd = open(filename, O_RDONLY);
 	if (fd < 0)
-		return (perror("Error\nopen"), 0);
+		return (ft_putstr_fd("Error\nCannot open file\n", 2), 0);
 	
 	config_count = 0;
 	while (config_count < 6)
 	{
 		line = get_next_line(fd);
 		if (!line)
-			return (printf("Error\nMissing configuration in file\n"), close(fd), 0);
+			return (ft_printf("Error\nMissing configuration in file\n"), close(fd), 0);
 		if (parse_config_line(cub, line) == 1)
 			config_count++;
 		free(line);
@@ -301,19 +301,19 @@ int	parse_cub_file(t_cub *cub, char *filename)
 	// Verificar que todo está completo
 	if (!cub->no_texture || !cub->so_texture || !cub->we_texture || 
 		!cub->ea_texture || cub->floor_color == -1 || cub->ceiling_color == -1)
-		return (printf("Error\nIncomplete configuration\n"), close(fd), 0);
+		return (ft_printf("Error\nIncomplete configuration\n"), close(fd), 0);
 	
 	// Contar líneas del mapa
 	cub->map_height = count_map_lines(fd);
 	close(fd);
 	
 	if (cub->map_height == 0)
-		return (printf("Error\nNo hay mapa en el archivo\n"), 0);
+		return (ft_printf("Error\nNo hay mapa en el archivo\n"), 0);
 	
 	// SEGUNDA PASADA: leer el mapa
 	fd = open(filename, O_RDONLY);
 	if (fd < 0)
-		return (perror("Error\nopen"), 0);
+		return (ft_putstr_fd("Error\nCannot open file\n", 2), 0);
 	
 	// Saltar las líneas de configuración
 	config_count = 0;
@@ -327,7 +327,7 @@ int	parse_cub_file(t_cub *cub, char *filename)
 	
 	// Leer el mapa
 	if (!read_map(cub, fd))
-		return (printf("Error\nCould not read map\n"), close(fd), 0);
+		return (ft_printf("Error\nCould not read map\n"), close(fd), 0);
 	
 	close(fd);
 	
