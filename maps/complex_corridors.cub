@@ -1,10 +1,10 @@
 NO ./image/wall.png
-SO ./image/wall.png
-WE ./image/wall.png
-EA ./image/wall.png
+SO ./image/wall2.png
+WE ./image/wall3.png
+EA ./image/nestor.png
 
-F 150,75,0
-C 100,150,255
+F 220,100,0
+C 135,206,235
 
 11111111111111111111111111111111111111111
 10000000000000000000000000000000000000001
