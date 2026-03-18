@@ -14,19 +14,19 @@ int	load_textures(t_cub *cub)
 	// Cargar texturas en orden: Norte, Sur, Oeste, Este
 	cub->textures[0] = mlx_load_png(cub->no_texture);
 	if (!cub->textures[0])
-		return (ft_printf("Error\nFailed to load texture: %s\n", cub->no_texture), 0);
+		return (ft_printf("Error\nFailed to load NO texture '%s' (expected readable PNG)\n", cub->no_texture), 0);
 	
 	cub->textures[1] = mlx_load_png(cub->so_texture);
 	if (!cub->textures[1])
-		return (ft_printf("Error\nFailed to load texture: %s\n", cub->so_texture), 0);
+		return (ft_printf("Error\nFailed to load SO texture '%s' (expected readable PNG)\n", cub->so_texture), 0);
 	
 	cub->textures[2] = mlx_load_png(cub->we_texture);
 	if (!cub->textures[2])
-		return (ft_printf("Error\nFailed to load texture: %s\n", cub->we_texture), 0);
+		return (ft_printf("Error\nFailed to load WE texture '%s' (expected readable PNG)\n", cub->we_texture), 0);
 	
 	cub->textures[3] = mlx_load_png(cub->ea_texture);
 	if (!cub->textures[3])
-		return (ft_printf("Error\nFailed to load texture: %s\n", cub->ea_texture), 0);
+		return (ft_printf("Error\nFailed to load EA texture '%s' (expected readable PNG)\n", cub->ea_texture), 0);
 	
 	return (1);
 }
@@ -66,7 +66,7 @@ int	main(int argc, char **argv)
 	t_cub	cub;
 
 	if (argc != 2)
-		return (ft_printf("Error\nUsage: ./cub3D <file.cub>\n"), 1);
+		return (ft_printf("Error\nInvalid arguments: usage is ./cub3D <map_file.cub>\n"), 1);
 	
 	// Inicializar punteros a NULL
 	cub.no_texture = NULL;
@@ -74,6 +74,8 @@ int	main(int argc, char **argv)
 	cub.we_texture = NULL;
 	cub.ea_texture = NULL;
 	cub.map = NULL;
+	cub.mlx = NULL;
+	cub.img = NULL;
 	cub.textures[0] = NULL;
 	cub.textures[1] = NULL;
 	cub.textures[2] = NULL;
@@ -85,18 +87,22 @@ int	main(int argc, char **argv)
 		free_cub_data(&cub);
 		return (1);
 	}
+
+	// Validar/cargar texturas antes de abrir ventana para evitar "flash" en errores
+	if (!load_textures(&cub))
+	{
+		free_cub_data(&cub);
+		return (1);
+	}
 	
 	// Inicializar MLX
 	cub.mlx = mlx_init(WIDTH, HEIGHT, "cub3D", true);
 	if (!cub.mlx)
-		return (1);
+		return (ft_printf("Error\nMLX initialization failed (could not create graphics context/window)\n"), free_cub_data(&cub), 1);
 	cub.img = mlx_new_image(cub.mlx, WIDTH, HEIGHT);
 	if (!cub.img || (mlx_image_to_window(cub.mlx, cub.img, 0, 0) < 0))
-		return (1);
-	
-	// Cargar las texturas parseadas
-	if (!load_textures(&cub))
 	{
+		ft_printf("Error\nFailed to create or attach render image to window\n");
 		mlx_terminate(cub.mlx);
 		free_cub_data(&cub);
 		return (1);

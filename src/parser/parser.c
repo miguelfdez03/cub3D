@@ -1,5 +1,60 @@
 #include "../../include/cub3d.h"
 
+static int	is_space_char(char c)
+{
+	return (c == ' ' || c == '\t' || c == '\n' || c == '\r'
+		|| c == '\v' || c == '\f');
+}
+
+static int	is_blank_line(char *line)
+{
+	int	i;
+
+	i = 0;
+	while (line[i])
+	{
+		if (line[i] == '\n')
+			break ;
+		if (!is_space_char(line[i]))
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+static void	strip_trailing_newline(char *line)
+{
+	int	len;
+
+	len = ft_strlen(line);
+	if (len > 0 && line[len - 1] == '\n')
+		line[len - 1] = '\0';
+}
+
+static int	is_valid_cub_filename(const char *filename)
+{
+	const char	*base;
+	int			len;
+
+	if (!filename)
+		return (0);
+	base = filename;
+	while (*filename)
+	{
+		if (*filename == '/')
+			base = filename + 1;
+		filename++;
+	}
+	len = ft_strlen((char *)base);
+	if (len <= 4)
+		return (0);
+	if (ft_strncmp(base + (len - 4), ".cub", 4) != 0)
+		return (0);
+	if (base[0] == '.')
+		return (0);
+	return (1);
+}
+
 // Libera toda la memoria parseada
 void	free_cub_data(t_cub *cub)
 {
@@ -33,155 +88,285 @@ void	free_cub_data(t_cub *cub)
 	}
 }
 
-// Convierte "255,100,50" a formato 0xRRGGBBAA
+static int	parse_color_component(const char **str, int *value)
+{
+	int	result;
+
+	while (**str && is_space_char(**str))
+		(*str)++;
+	if (!**str || !ft_isdigit(**str))
+		return (0);
+	result = 0;
+	while (**str && ft_isdigit(**str))
+	{
+		result = (result * 10) + (**str - '0');
+		if (result > 255)
+			return (0);
+		(*str)++;
+	}
+	while (**str && is_space_char(**str))
+		(*str)++;
+	*value = result;
+	return (1);
+}
+
+// Convierte "255,100,50" a formato 0xRRGGBBAA con formato estricto
 static int	parse_rgb(char *str)
 {
-	char	**split;
-	int		rgb[3];
-	int		i;
+	const char	*p;
+	int			rgb[3];
+	int			i;
 
-	split = ft_split(str, ',');
-	if (!split)
-		return (-1);
+	p = str;
 	i = 0;
-	while (i < 3 && split[i])
+	while (i < 3)
 	{
-		rgb[i] = ft_atoi(split[i]);
-		if (rgb[i] < 0 || rgb[i] > 255)
-		{
-			i = 0;
-			while (split[i])
-				free(split[i++]);
-			free(split);
+		if (!parse_color_component(&p, &rgb[i]))
 			return (-1);
+		if (i < 2)
+		{
+			if (*p != ',')
+				return (-1);
+			p++;
 		}
 		i++;
 	}
-	i = 0;
-	while (split[i])
-		free(split[i++]);
-	free(split);
-	// Formato RGBA (el último byte FF es alpha)
+	if (*p != '\0')
+		return (-1);
 	return ((rgb[0] << 24) | (rgb[1] << 16) | (rgb[2] << 8) | 0xFF);
 }
 
-// Parsea una línea de configuración y retorna 1 si fue válida, 0 si vacía, -1 si error
+static int	is_valid_map_char(char c)
+{
+	return (c == '0' || c == '1' || c == 'N' || c == 'S'
+		|| c == 'E' || c == 'W' || c == ' ');
+}
+
+static int	is_map_line(char *line)
+{
+	int	i;
+
+	i = 0;
+	while (line[i])
+	{
+		if (!is_valid_map_char(line[i]))
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+static int	append_map_line(t_cub *cub, char *line, int *capacity)
+{
+	char	**new_map;
+	int		i;
+
+	if (*capacity == 0)
+	{
+		*capacity = 8;
+		cub->map = malloc(sizeof(char *) * (*capacity + 1));
+		if (!cub->map)
+			return (0);
+		cub->map[0] = NULL;
+	}
+	if (cub->map_height >= *capacity)
+	{
+		new_map = malloc(sizeof(char *) * ((*capacity * 2) + 1));
+		if (!new_map)
+			return (0);
+		i = 0;
+		while (i < cub->map_height)
+		{
+			new_map[i] = cub->map[i];
+			i++;
+		}
+		new_map[i] = NULL;
+		free(cub->map);
+		cub->map = new_map;
+		*capacity *= 2;
+	}
+	cub->map[cub->map_height] = line;
+	cub->map_height++;
+	cub->map[cub->map_height] = NULL;
+	if ((int)ft_strlen(line) > cub->map_width)
+		cub->map_width = ft_strlen(line);
+	return (1);
+}
+
+static int	line_starts_with(char *line, const char *id)
+
+{
+	int	id_len;
+
+	id_len = ft_strlen((char *)id);
+	if (ft_strncmp(line, id, id_len) != 0)
+		return (0);
+	return (is_space_char(line[id_len]));
+}
+
+static int	parse_texture_line(char **slot, char *trimmed, const char *id)
+
+{
+	char	*value;
+	int		idx;
+	int		start;
+	int		end;
+	int		id_len;
+
+	if (!line_starts_with(trimmed, id))
+		return (0);
+	if (*slot)
+		return (ft_printf("Error\nDuplicate config identifier: %s\n", id), -1);
+	id_len = ft_strlen((char *)id);
+	idx = id_len;
+	while (trimmed[idx] && is_space_char(trimmed[idx]))
+		idx++;
+	if (trimmed[idx] == '\0')
+		return (ft_printf("Error\nMissing texture path for %s\n", id), -1);
+	start = idx;
+	while (trimmed[idx] && !is_space_char(trimmed[idx]))
+		idx++;
+	end = idx;
+	while (trimmed[idx] && is_space_char(trimmed[idx]))
+		idx++;
+	if (trimmed[idx] != '\0')
+		return (ft_printf("Error\nUnexpected tokens after texture path for %s\n", id), -1);
+	value = ft_substr(trimmed, start, end - start);
+	if (!value)
+		return (ft_printf("Error\nMemory allocation failed while parsing texture %s\n", id), -1);
+	if (value[0] == '\0')
+		return (free(value), ft_printf("Error\nMissing texture path for %s\n", id), -1);
+	*slot = value;
+	return (1);
+}
+
+static int	parse_color_line(int *slot, char *trimmed, const char *id)
+
+{
+	int	idx;
+	int	color;
+	int	id_len;
+
+	if (!line_starts_with(trimmed, id))
+		return (0);
+	if (*slot != -1)
+		return (ft_printf("Error\nDuplicate config identifier: %s\n", id), -1);
+	id_len = ft_strlen((char *)id);
+	idx = id_len;
+	while (trimmed[idx] && is_space_char(trimmed[idx]))
+		idx++;
+	if (trimmed[idx] == '\0')
+		return (ft_printf("Error\nMissing RGB value for %s\n", id), -1);
+	color = parse_rgb(trimmed + idx);
+	if (color == -1)
+		return (ft_printf("Error\nInvalid RGB format for %s (expected R,G,B in 0-255)\n", id), -1);
+	*slot = color;
+	return (1);
+}
+
+// Parsea una línea de configuración: 1 si OK, 0 si no es config, -1 si error
 static int	parse_config_line(t_cub *cub, char *line)
+
+
 {
 	char	*trimmed;
+	int		status;
 
-	trimmed = ft_strtrim(line, " \t\n");
-	if (!trimmed || trimmed[0] == '\0')
+	trimmed = ft_strtrim(line, " \t\r\n");
+	if (!trimmed)
+		return (ft_printf("Error\nMemory allocation failed while parsing configuration line\n"), -1);
+	if (trimmed[0] == '\0')
 		return (free(trimmed), 0);
-	if (ft_strncmp(trimmed, "NO ", 3) == 0)
-	{
-		if (!cub->no_texture)
-			cub->no_texture = ft_strtrim(trimmed + 3, " \t\n");
-		return (free(trimmed), 1);
-	}
-	else if (ft_strncmp(trimmed, "SO ", 3) == 0)
-	{
-		if (!cub->so_texture)
-			cub->so_texture = ft_strtrim(trimmed + 3, " \t\n");
-		return (free(trimmed), 1);
-	}
-	else if (ft_strncmp(trimmed, "WE ", 3) == 0)
-	{
-		if (!cub->we_texture)
-			cub->we_texture = ft_strtrim(trimmed + 3, " \t\n");
-		return (free(trimmed), 1);
-	}
-	else if (ft_strncmp(trimmed, "EA ", 3) == 0)
-	{
-		if (!cub->ea_texture)
-			cub->ea_texture = ft_strtrim(trimmed + 3, " \t\n");
-		return (free(trimmed), 1);
-	}
-	else if (ft_strncmp(trimmed, "F ", 2) == 0)
-	{
-		if (cub->floor_color == -1)
-			cub->floor_color = parse_rgb(trimmed + 2);
-		return (free(trimmed), 1);
-	}
-	else if (ft_strncmp(trimmed, "C ", 2) == 0)
-	{
-		if (cub->ceiling_color == -1)
-			cub->ceiling_color = parse_rgb(trimmed + 2);
-		return (free(trimmed), 1);
-	}
-	return (free(trimmed), 0); // Línea no reconocida (podría ser inicio del mapa)
+	status = parse_texture_line(&cub->no_texture, trimmed, "NO");
+	if (status != 0)
+		return (free(trimmed), status);
+	status = parse_texture_line(&cub->so_texture, trimmed, "SO");
+	if (status != 0)
+		return (free(trimmed), status);
+	status = parse_texture_line(&cub->we_texture, trimmed, "WE");
+	if (status != 0)
+		return (free(trimmed), status);
+	status = parse_texture_line(&cub->ea_texture, trimmed, "EA");
+	if (status != 0)
+		return (free(trimmed), status);
+	status = parse_color_line(&cub->floor_color, trimmed, "F");
+	if (status != 0)
+		return (free(trimmed), status);
+	status = parse_color_line(&cub->ceiling_color, trimmed, "C");
+	if (status != 0)
+		return (free(trimmed), status);
+	return (free(trimmed), 0);
 }
 
-// Cuenta las líneas del mapa
-static int	count_map_lines(int fd)
+static int	is_config_complete(t_cub *cub)
+
+
+{
+	return (cub->no_texture && cub->so_texture && cub->we_texture
+		&& cub->ea_texture && cub->floor_color != -1 && cub->ceiling_color != -1);
+}
+
+static int	handle_map_line(t_cub *cub, char *line, int *map_capacity)
+
+
+{
+	if (!is_map_line(line))
+		return (ft_printf("Error\nInvalid map row (allowed chars: 0,1,N,S,E,W,space)\n"), 0);
+	if (!append_map_line(cub, line, map_capacity))
+		return (ft_printf("Error\nMemory allocation failed while storing map rows\n"), 0);
+	return (1);
+}
+
+static int	parse_file_content(t_cub *cub, int fd)
+
+
 {
 	char	*line;
-	int		count;
 	int		map_started;
+	int		config_status;
+	int		map_capacity;
 
-	count = 0;
 	map_started = 0;
+	map_capacity = 0;
 	line = get_next_line(fd);
 	while (line)
 	{
-		// Saltar líneas vacías ANTES de que empiece el mapa
-		if (!map_started && line[0] == '\n')
+		strip_trailing_newline(line);
+		if (!map_started)
 		{
-			free(line);
-			line = get_next_line(fd);
-			continue;
+			if (is_blank_line(line))
+			{
+				free(line);
+				line = get_next_line(fd);
+				continue ;
+			}
+			config_status = parse_config_line(cub, line);
+			if (config_status == -1)
+				return (free(line), 0);
+			if (config_status == 1)
+			{
+				free(line);
+				line = get_next_line(fd);
+				continue ;
+			}
+			if (!is_config_complete(cub))
+			{
+				if (is_map_line(line))
+					return (free(line), ft_printf("Error\nMap found before full configuration (NO,SO,WE,EA,F,C)\n"), 0);
+				return (free(line), ft_printf("Error\nUnknown configuration line before map\n"), 0);
+			}
+			if (!is_map_line(line))
+				return (free(line), ft_printf("Error\nNon-map content found after configuration block\n"), 0);
+			map_started = 1;
 		}
-		// Una vez que encontramos una línea no vacía, el mapa ha empezado
-		map_started = 1;
-		// Contar todas las líneas (incluyendo vacías dentro del mapa)
-		count++;
-		free(line);
+		if (!handle_map_line(cub, line, &map_capacity))
+			return (free(line), 0);
 		line = get_next_line(fd);
 	}
-	return (count);
-}
-
-// Lee el mapa del archivo
-static int	read_map(t_cub *cub, int fd)
-{
-	char	*line;
-	int		i;
-	int		map_started;
-	size_t	len;
-
-	cub->map = malloc(sizeof(char *) * (cub->map_height + 1));
-	if (!cub->map)
-		return (0);
-	i = 0;
-	map_started = 0;
-	line = get_next_line(fd);
-	while (line && i < cub->map_height)
-	{
-		// Saltar líneas vacías ANTES de que empiece el mapa
-		if (!map_started && line[0] == '\n')
-		{
-			free(line);
-			line = get_next_line(fd);
-			continue;
-		}
-		map_started = 1;
-		
-		len = ft_strlen(line);
-		if (line[len - 1] == '\n')
-			line[len - 1] = '\0';
-		
-		// Incluir líneas vacías como cadenas vacías en el mapa
-		// Esto permite detectar huecos en la validación
-		cub->map[i] = line;
-		if ((int)ft_strlen(line) > cub->map_width)
-			cub->map_width = ft_strlen(line);
-		i++;
-		
-		line = get_next_line(fd);
-	}
-	while (line)
-		free(line), line = get_next_line(fd);
-	cub->map[i] = NULL;
+	if (!is_config_complete(cub))
+		return (ft_printf("Error\nMissing required configuration keys (NO,SO,WE,EA,F,C)\n"), 0);
+	if (!cub->map || cub->map_height == 0)
+		return (ft_printf("Error\nMap block is missing after configuration\n"), 0);
 	return (1);
 }
 
@@ -236,7 +421,7 @@ static int	find_player(t_cub *cub)
 				cub->map[i][j] == 'E' || cub->map[i][j] == 'W')
 			{
 				if (found)
-					return (ft_printf("Error\nMultiple players in map\n"), 0);
+					return (ft_printf("Error\nMultiple player spawns found (expected exactly one N/S/E/W)\n"), 0);
 				cub->pos_x = i + 0.5;
 				cub->pos_y = j + 0.5;
 				set_player_direction(cub, cub->map[i][j]);
@@ -248,7 +433,7 @@ static int	find_player(t_cub *cub)
 		i++;
 	}
 	if (!found)
-		return (ft_printf("Error\nNo player (N/S/E/W) found in map\n"), 0);
+		return (ft_printf("Error\nPlayer spawn missing (expected one of N/S/E/W)\n"), 0);
 	return (1);
 }
 
@@ -292,66 +477,23 @@ static void	normalize_map_lines(t_cub *cub)
 int	parse_cub_file(t_cub *cub, char *filename)
 {
 	int		fd;
-	char	*line;
-	int		config_count;
 
 	// Verificar extensión .cub
-	if (!filename || ft_strlen(filename) < 4 || 
-		ft_strncmp(filename + ft_strlen(filename) - 4, ".cub", 4) != 0)
-		return (ft_printf("Error\nFile must have .cub extension\n"), 0);
+	if (!is_valid_cub_filename(filename))
+		return (ft_printf("Error\nInvalid map filename (expected non-hidden '*.cub', e.g. a.cub)\n"), 0);
 	
 	// Inicializar campos
 	cub->floor_color = -1;
 	cub->ceiling_color = -1;
 	cub->map_width = 0;
-	
-	// PRIMERA PASADA: parsear configuración y contar líneas del mapa
+	cub->map_height = 0;
+
+	// Parsear archivo en una pasada: configuración y luego bloque de mapa
 	fd = open(filename, O_RDONLY);
 	if (fd < 0)
-		return (ft_putstr_fd("Error\nCannot open file\n", 2), 0);
-	
-	config_count = 0;
-	while (config_count < 6)
-	{
-		line = get_next_line(fd);
-		if (!line)
-			return (ft_printf("Error\nMissing configuration in file\n"), close(fd), 0);
-		if (parse_config_line(cub, line) == 1)
-			config_count++;
-		free(line);
-	}
-	
-	// Verificar que todo está completo
-	if (!cub->no_texture || !cub->so_texture || !cub->we_texture || 
-		!cub->ea_texture || cub->floor_color == -1 || cub->ceiling_color == -1)
-		return (ft_printf("Error\nIncomplete configuration\n"), close(fd), 0);
-	
-	// Contar líneas del mapa
-	cub->map_height = count_map_lines(fd);
-	close(fd);
-	
-	if (cub->map_height == 0)
-		return (ft_printf("Error\nNo hay mapa en el archivo\n"), 0);
-	
-	// SEGUNDA PASADA: leer el mapa
-	fd = open(filename, O_RDONLY);
-	if (fd < 0)
-		return (ft_putstr_fd("Error\nCannot open file\n", 2), 0);
-	
-	// Saltar las líneas de configuración
-	config_count = 0;
-	while (config_count < 6)
-	{
-		line = get_next_line(fd);
-		if (parse_config_line(cub, line) == 1)
-			config_count++;
-		free(line);
-	}
-	
-	// Leer el mapa
-	if (!read_map(cub, fd))
-		return (ft_printf("Error\nCould not read map\n"), close(fd), 0);
-	
+		return (ft_printf("Error\nCannot open map file: %s\n", filename), 0);
+	if (!parse_file_content(cub, fd))
+		return (close(fd), 0);
 	close(fd);
 	
 	// Normalizar líneas del mapa (rellenar con espacios hasta map_width)

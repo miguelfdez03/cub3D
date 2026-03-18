@@ -20,7 +20,7 @@ int	validate_map_chars(t_cub *cub)
 		// Permitir líneas vacías o con solo espacios (separan islas)
 		if (!cub->map[i])
 		{
-			ft_printf("Error\nNull line in map at row %d\n", i);
+			ft_printf("Error\nInternal parser error: null map row at index %d\n", i);
 			return (0);
 		}
 		
@@ -29,7 +29,7 @@ int	validate_map_chars(t_cub *cub)
 		{
 			if (!is_valid_char(cub->map[i][j]))
 			{
-				ft_printf("Error\nInvalid character '%c' in map at [%d][%d]\n", 
+				ft_printf("Error\nInvalid map character '%c' at [%d][%d] (allowed: 0,1,N,S,E,W,space)\n", 
 					cub->map[i][j], i, j);
 				return (0);
 			}
@@ -92,15 +92,15 @@ int	validate_map_borders(t_cub *cub)
 	int	i;
 
 	if (cub->map_height < 3)
-		return (ft_printf("Error\nMap too small (min 3 lines)\n"), 0);
+		return (ft_printf("Error\nMap must have at least 3 rows\n"), 0);
 	
 	// Validar primera línea
 	if (!check_first_last_line(cub->map[0]))
-		return (ft_printf("Error\nFirst line must be all walls\n"), 0);
+		return (ft_printf("Error\nTop border must contain only walls ('1') or spaces\n"), 0);
 	
 	// Validar última línea
 	if (!check_first_last_line(cub->map[cub->map_height - 1]))
-		return (ft_printf("Error\nLast line must be all walls\n"), 0);
+		return (ft_printf("Error\nBottom border must contain only walls ('1') or spaces\n"), 0);
 	
 	// Validar bordes laterales
 	i = 1;
@@ -108,7 +108,7 @@ int	validate_map_borders(t_cub *cub)
 	{
 		if (!check_side_walls(cub->map[i]))
 		{
-			ft_printf("Error\nMap not closed at line %d\n", i);
+			ft_printf("Error\nMap side border is open at row %d\n", i);
 			return (0);
 		}
 		i++;
@@ -224,7 +224,7 @@ int	validate_map_closed(t_cub *cub)
 
 	map_copy = copy_map(cub);
 	if (!map_copy)
-		return (ft_printf("Error\nMemory allocation failed\n"), 0);
+		return (ft_printf("Error\nMemory allocation failed while validating map closure\n"), 0);
 	
 	// Verificar TODAS las posiciones caminables (cada isla por separado)
 	i = 0;
@@ -241,7 +241,7 @@ int	validate_map_closed(t_cub *cub)
 				// Validar esta isla con flood fill
 				if (!flood_fill(map_copy, i, j, cub->map_height))
 				{
-					ft_printf("Error\nMap is not closed at position [%d][%d]\n", i, j);
+					ft_printf("Error\nMap is open near [%d][%d] (gap detected)\n", i, j);
 					free_map_copy(map_copy, cub->map_height);
 					return (0);
 				}
