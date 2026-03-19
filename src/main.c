@@ -96,6 +96,7 @@ int	main(int argc, char **argv)
 	}
 	
 	// Inicializar MLX
+	mlx_set_setting(MLX_STRETCH_IMAGE, true);
 	cub.mlx = mlx_init(WIDTH, HEIGHT, "cub3D", true);
 	if (!cub.mlx)
 		return (ft_printf("Error\nMLX initialization failed (could not create graphics context/window)\n"), free_cub_data(&cub), 1);
