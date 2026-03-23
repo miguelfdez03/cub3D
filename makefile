@@ -15,6 +15,7 @@ SRCS =	src/main.c \
 		src/hook.c \
 		src/parser/parser.c \
 		src/parser/validations.c \
+		src/auxiliars_raycasting.c \
 
 OBJS        = $(SRCS:%.c=$(OBJ_DIR)/%.o)
 

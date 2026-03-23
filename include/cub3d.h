@@ -65,6 +65,7 @@ typedef struct s_cub
 
 //funciones
 
+void		calculate_line(t_ray *ray, t_cub *cub);
 void		draw_walls(t_cub *cub);
 void		key_hook(void *param);
 void		draw_background(t_cub *cub);

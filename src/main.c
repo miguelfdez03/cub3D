@@ -31,36 +31,6 @@ int	load_textures(t_cub *cub)
 	return (1);
 }
 
-/*
-// MAPA DE PRUEBA TEMPORAL (YA NO SE USA - AHORA USAMOS EL PARSER)
-void	init_map(t_cub *cub)// esto es un mapa de prueba(24x24) temporal
-{
-	int	i;
-	int	j;
-
-	cub->map_height = 24;
-	cub->map_width = 24;
-	cub->map = malloc(sizeof(char *) * 24);
-	i = 0;
-	while (i < 9)
-	{
-		cub->map[i] = malloc(sizeof(char) * 25); // +1 para '\0'
-		j = 0;
-		while (j < 9)
-		{
-			if (i == 0 || i == 8 || j == 0 || j == 8)
-				cub->map[i][j] = 1;
-			else
-				cub->map[i][j] = '0';
-			j++;
-		}
-		cub->map[i][24] = '\0';
-		i++;
-	}
-	cub->map[4][4] = 1; // Un pilar en el medio para probar
-}
-*/
-
 int	main(int argc, char **argv)
 {
 	t_cub	cub;
