@@ -1,7 +1,7 @@
-NO ./image/wall.png
-SO ./image/wall2.png
-WE ./image/wall3.png
-EA ./image/nestor.png
+NO ./image/north.png
+SO ./image/south.png
+WE ./image/west.png
+EA ./image/east.png
 
 F 50,50,50
 C 25,25,112
