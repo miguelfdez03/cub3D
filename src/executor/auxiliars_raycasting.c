@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../include/cub3d.h"
+#include "../../include/cub3d.h"
 
 static void	get_texture_side(t_ray *ray);
 static void	calculate_texture_x(t_ray *ray, t_cub *cub);
