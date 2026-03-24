@@ -74,9 +74,25 @@ uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y);
 // Parser
 int			parse_cub_file(t_cub *cub, char *filename);
 void		free_cub_data(t_cub *cub);
+int			parser_is_space_char(char c);
+int			parser_is_blank_line(char *line);
+void		parser_strip_trailing_newline(char *line);
+int			parser_is_valid_cub_filename(const char *filename);
+int			parser_parse_rgb(char *str);
+int			parser_parse_config_line(t_cub *cub, char *line);
+int			parser_is_config_complete(t_cub *cub);
+int			parser_is_map_line(char *line);
+int			parser_handle_map_line(t_cub *cub, char *line, int *map_capacity);
+int			parser_parse_file_content(t_cub *cub, int fd);
+void		parser_drain_remaining_lines(int fd);
+int			parser_find_player(t_cub *cub);
+void		parser_normalize_map_lines(t_cub *cub);
 
 // Validations
 int			validate_map(t_cub *cub);
+int			validate_map_chars(t_cub *cub);
+int			validate_map_borders(t_cub *cub);
+int			validate_map_closed(t_cub *cub);
 
 
 #endif

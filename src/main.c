@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
+/*   By: miguel-f <miguel-f@student.42malaga.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 14:52:48 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/24 15:32:36 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/03/24 19:35:26 by miguel-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,10 @@ static void	init_cub_struct(t_cub *cub)
 	cub->we_texture = NULL;
 	cub->ea_texture = NULL;
 	cub->map = NULL;
+	cub->map_width = 0;
+	cub->map_height = 0;
+	cub->floor_color = -1;
+	cub->ceiling_color = -1;
 	cub->mlx = NULL;
 	cub->img = NULL;
 	i = 0;
