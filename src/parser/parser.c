@@ -370,6 +370,19 @@ static int	parse_file_content(t_cub *cub, int fd)
 	return (1);
 }
 
+// Consume el resto del archivo para vaciar el estado interno de get_next_line
+static void	drain_remaining_lines(int fd)
+{
+	char	*line;
+
+	line = get_next_line(fd);
+	while (line)
+	{
+		free(line);
+		line = get_next_line(fd);
+	}
+}
+
 // Configura la dirección del jugador según N/S/E/W
 static void	set_player_direction(t_cub *cub, char dir)
 {
@@ -493,7 +506,10 @@ int	parse_cub_file(t_cub *cub, char *filename)
 	if (fd < 0)
 		return (ft_printf("Error\nCannot open map file: %s\n", filename), 0);
 	if (!parse_file_content(cub, fd))
+	{
+		drain_remaining_lines(fd);
 		return (close(fd), 0);
+	}
 	close(fd);
 	
 	// Normalizar líneas del mapa (rellenar con espacios hasta map_width)
