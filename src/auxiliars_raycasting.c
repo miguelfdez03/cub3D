@@ -6,7 +6,7 @@
 /*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/23 15:18:30 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/23 15:25:28 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/03/24 15:16:51 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,4 +58,14 @@ static void	calculate_texture_x(t_ray *ray, t_cub *cub)
 		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 	if (ray->side == 1 && ray->ra_dir_y < 0)
 		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
+}
+
+uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y)
+{
+	uint8_t	*pixel;
+
+	if (x >= tex->width || y >= tex->height)
+		return (0);
+	pixel = &tex->pixels[(y * tex->width + x) * sizeof(uint32_t)];
+	return (pixel[0] << 24 | pixel[1] << 16 | pixel[2] << 8 | pixel[3]);
 }

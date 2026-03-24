@@ -6,7 +6,7 @@
 /*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/23 13:43:44 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/23 15:52:18 by jose-daf         ###   ########.fr       */
+/*   Updated: 2026/03/24 15:17:25 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,7 @@ static void	perform_dda(t_cub *cub, t_ray *ray)
 		ray->perp_dist = (ray->side_dist_y - ray->delta_dist_y);
 }
 
-uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y)
+/* uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y)
 {
 	uint8_t	*pixel;
 
@@ -88,7 +88,7 @@ uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y)
 		return (0);
 	pixel = &tex->pixels[(y * tex->width + x) * sizeof(uint32_t)];
 	return (pixel[0] << 24 | pixel[1] << 16 | pixel[2] << 8 | pixel[3]);
-}
+} */
 
 void	draw_background(t_cub *cub)
 {
@@ -119,8 +119,8 @@ void	draw_walls(t_cub *cub)
 	double	step;
 	double	tex_pos;
 
-	x = 0;
-	while (x < WIDTH)
+	x = -1;
+	while (x++ < WIDTH)
 	{
 		init_ray(cub, &ray, x);
 		set_step(cub, &ray);
@@ -137,6 +137,5 @@ void	draw_walls(t_cub *cub)
 				get_pixel_color(cub->textures[ray.tex], ray.tex_x, ray.tex_y));
 			y++;
 		}
-		x++;
 	}
 }
