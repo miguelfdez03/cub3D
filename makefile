@@ -11,10 +11,20 @@ MLX_FLAGS   = -lglfw -lm -ldl -lpthread
 OBJ_DIR     = obj
 
 SRCS =	src/main.c \
-    	src/raycasting.c \
-		src/hook.c \
+		src/executor/raycasting.c \
+		src/executor/hook.c \
 		src/parser/parser.c \
+		src/parser/parser_utils.c \
+		src/parser/parser_color.c \
+		src/parser/parser_config.c \
+		src/parser/parser_map_utils.c \
+		src/parser/parser_map_parse.c \
+		src/parser/parser_player.c \
 		src/parser/validations.c \
+		src/parser/validations_chars.c \
+		src/parser/validations_borders.c \
+		src/parser/validations_closed.c \
+		src/executor/auxiliars_raycasting.c \
 
 OBJS        = $(SRCS:%.c=$(OBJ_DIR)/%.o)
 
