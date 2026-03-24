@@ -6,7 +6,7 @@
 /*   By: miguel-f <miguel-f@student.42malaga.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/23 13:39:07 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/24 19:11:19 by miguel-f         ###   ########.fr       */
+/*   Updated: 2026/03/24 20:33:24 by miguel-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,7 +74,7 @@ void	key_hook(void *param)
 	if (mlx_is_key_down(cub->mlx, MLX_KEY_D))
 		move_player(cub, cub->plane_x * m_s, cub->plane_y * m_s);
 	if (mlx_is_key_down(cub->mlx, MLX_KEY_LEFT))
-		rotate_player(cub, r_s);
-	if (mlx_is_key_down(cub->mlx, MLX_KEY_RIGHT))
 		rotate_player(cub, -r_s);
+	if (mlx_is_key_down(cub->mlx, MLX_KEY_RIGHT))
+		rotate_player(cub, r_s);
 }
