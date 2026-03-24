@@ -12,58 +12,58 @@
 # define WIDTH 1280
 # define HEIGHT 720
 
-//Estructura para el algoritmo DDA
-//Esta estructura guarda los cálculos temporales de cada rayo (columna de píxeles)
+// Structure used by the DDA algorithm
+// Stores temporary per-ray calculations (one screen column per ray)
 
 typedef struct s_ray
 {
-	double	ra_dir_x;     // Dirección X del rayo (vector)
-	double	ra_dir_y;     // Dirección Y del rayo (vector)
-	int		map_x;        // Cuadrícula X actual del mapa donde está el rayo
-	int		map_y;        // Cuadrícula Y actual del mapa donde está el rayo
-	double	side_dist_x;  // Distancia del rayo desde su origen al primer lado X
-	double	side_dist_y;  // Distancia del rayo desde su origen al primer lado Y
-	double	delta_dist_x; // Distancia que recorre el rayo de una línea X a la siguiente
-	double	delta_dist_y; // Distancia que recorre el rayo de una línea Y a la siguiente
-	int		step_x;       // Dirección del salto en X (1 o -1)
-	int		step_y;       // Dirección del salto en Y (1 o -1)
-	int		side;         // ¿Chocó con un muro N/S (0) o E/O (1)?
-	double	perp_dist;    // Distancia perpendicular (evita el efecto ojo de pez)
-	int		line_h;       // Altura de la línea del muro que pintaremos en pantalla
-	int		draw_start;   // Píxel donde empezamos a pintar la línea (Y)
-	int		draw_end;     // Píxel donde terminamos de pintar la línea (Y)
-	double	wall_x;		  //punto donde choca el rayo
-	int		tex_x;		  //coordenada x de la textura
-	int		tex_y;		  //coordenada y de la textura
+	double	ra_dir_x;     
+	double	ra_dir_y;     
+	int		map_x;        
+	int		map_y;        
+	double	side_dist_x;  
+	double	side_dist_y;  
+	double	delta_dist_x; 
+	double	delta_dist_y; 
+	int		step_x;       
+	int		step_y;       
+	int		side;         
+	double	perp_dist;    
+	int		line_h;       
+	int		draw_start;   
+	int		draw_end;     
+	double	wall_x;		  
+	int		tex_x;		  
+	int		tex_y;		  
 	int		tex;
 }	t_ray;
 
-//Estructura principal del proyecto
-//Contiene los punteros de MLX42 y el estado global del jugador/mundo
+// Main project structure
+// Holds MLX42 pointers and the global player/world state
 
 typedef struct s_cub
 {
-	mlx_t		*mlx;     // Puntero al contexto de MLX42
-	mlx_image_t	*img;     // El "canvas" donde dibujamos cada frame
-	double		pos_x;    // Posición X del jugador en el mapa
-	double		pos_y;    // Posición Y del jugador en el mapa
-	double		dir_x;    // Vector de dirección X (hacia dónde mira)
-	double		dir_y;    // Vector de dirección Y (hacia dónde mira)
-	double		plane_x;  // Vector X del plano de la cámara (FOV)
-	double		plane_y;  // Vector Y del plano de la cámara (FOV)
-	char		**map;    // Mapa dinámico parseado del archivo .cub
-	int			map_width;    // Ancho del mapa
-	int			map_height;   // Alto del mapa
-	char		*no_texture;  // Ruta textura norte
-	char		*so_texture;  // Ruta textura sur
-	char		*we_texture;  // Ruta textura oeste
-	char		*ea_texture;  // Ruta textura este
-	int			floor_color;  // Color suelo RGB
-	int			ceiling_color;// Color techo RGB
-	mlx_texture_t	*textures[4];//las 4 direcciones
+	mlx_t		*mlx;     
+	mlx_image_t	*img;     
+	double		pos_x;    
+	double		pos_y;    
+	double		dir_x;    
+	double		dir_y;    
+	double		plane_x;  
+	double		plane_y;  
+	char		**map;    
+	int			map_width;    
+	int			map_height;   
+	char		*no_texture;  
+	char		*so_texture;  
+	char		*we_texture;  
+	char		*ea_texture;  
+	int			floor_color;  
+	int			ceiling_color;
+	mlx_texture_t	*textures[4];
 }	t_cub;
 
-//funciones
+// Functions
 
 void		calculate_line(t_ray *ray, t_cub *cub);
 void		draw_walls(t_cub *cub);
