@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_utils.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: miguel-f <miguel-f@student.42malaga.com    +#+  +:+       +#+        */
+/*   By: miguel-f <miguel-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 20:20:00 by miguel-f          #+#    #+#             */
-/*   Updated: 2026/03/24 19:22:09 by miguel-f         ###   ########.fr       */
+/*   Updated: 2026/03/25 17:20:59 by miguel-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,7 @@ void	parser_strip_trailing_newline(char *line)
 int	parser_is_valid_cub_filename(const char *filename)
 {
 	const char	*base;
+	const char	*ext;
 	int			len;
 
 	if (!filename)
@@ -58,7 +59,10 @@ int	parser_is_valid_cub_filename(const char *filename)
 	len = ft_strlen((char *)base);
 	if (len <= 4 || base[0] == '.')
 		return (0);
-	if (ft_strncmp(base + (len - 4), ".cub", 4) != 0)
+	ext = ft_strnstr(base, ".cub", len);
+	if (!ext || ft_strncmp(base + (len - 4), ".cub", 4) != 0)
+		return (0);
+	if (ft_strnstr(ext + 4, ".cub", len - (ext - base) - 4))
 		return (0);
 	return (1);
 }

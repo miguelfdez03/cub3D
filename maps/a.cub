@@ -1,7 +1,7 @@
-NO ./image/north.png
-SO ./image/south.png
-WE ./image/west.png
-EA ./image/east.png
+NO ./textures/north.png
+SO ./textures/south.png
+WE ./textures/nestor.png
+EA ./textures/east.png
 
 F 220,100,0
 C 225,30,0
