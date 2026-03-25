@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   auxiliars_raycasting.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: miguel-f <miguel-f@student.42malaga.com    +#+  +:+       +#+        */
+/*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/23 15:18:30 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/24 19:11:19 by miguel-f         ###   ########.fr       */
+/*   Updated: 2026/03/25 12:04:41 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,9 +54,9 @@ static void	calculate_texture_x(t_ray *ray, t_cub *cub)
 		ray->wall_x = cub->pos_x + ray->perp_dist * ray->ra_dir_x;
 	ray->wall_x -= floor(ray->wall_x);
 	ray->tex_x = (int)(ray->wall_x * (double)cub->textures[ray->tex]->width);
-	if (ray->side == 0 && ray->ra_dir_x > 0)
+	if (ray->side == 0 && ray->ra_dir_x < 0)
 		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
-	if (ray->side == 1 && ray->ra_dir_y < 0)
+	if (ray->side == 1 && ray->ra_dir_y > 0)
 		ray->tex_x = cub->textures[ray->tex]->width - ray->tex_x - 1;
 }
 

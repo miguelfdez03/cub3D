@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   raycasting.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: miguel-f <miguel-f@student.42malaga.com    +#+  +:+       +#+        */
+/*   By: jose-daf <jose-daf@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/23 13:43:44 by jose-daf          #+#    #+#             */
-/*   Updated: 2026/03/24 19:11:19 by miguel-f         ###   ########.fr       */
+/*   Updated: 2026/03/25 11:55:24 by jose-daf         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,16 +79,6 @@ static void	perform_dda(t_cub *cub, t_ray *ray)
 	else
 		ray->perp_dist = (ray->side_dist_y - ray->delta_dist_y);
 }
-
-/* uint32_t	get_pixel_color(mlx_texture_t *tex, uint32_t x, uint32_t y)
-{
-	uint8_t	*pixel;
-
-	if (x >= tex->width || y >= tex->height)
-		return (0);
-	pixel = &tex->pixels[(y * tex->width + x) * sizeof(uint32_t)];
-	return (pixel[0] << 24 | pixel[1] << 16 | pixel[2] << 8 | pixel[3]);
-} */
 
 void	draw_background(t_cub *cub)
 {
